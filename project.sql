@@ -2701,3 +2701,223 @@ WHERE f.amount > (
     FROM fact_sales AS f2
     WHERE f2.product_id = p2.product_id
 );
+show tables;
+SELECT
+    c.customer_id,
+    c.customer_name,
+    f.product_id,
+    f.amount
+FROM dim_customer c
+JOIN fact_sales f
+    ON c.customer_id = f.customer_id;
+SELECT
+    c.customer_id,
+    c.customer_name,
+    f.product_id,
+    f.amount
+    from dim_customer as c
+    join fact_sales as f
+    on c.customer_id = f.customer_id;
+    #Display product details along with sales amount.
+    select
+    p.product_id,
+    p.category,
+    p.sub_category,
+    f.amount
+    from dim_product as p
+    join fact_sales as f 
+    on p.product_id = f.product_id;
+    select
+    c.customer_id ,
+    c.customer_name,
+    f.amount,
+    p.product_id,
+    p.category
+    from dim_customer as c
+    join fact_sales as f
+    on f.customer_id= c.customer_id
+   join dim_product as p 
+   on f.product_id =p.product_id;
+  SELECT
+    p.product_id,
+    p.category,
+    SUM(f.amount) AS total_sales
+FROM dim_product p
+JOIN fact_sales f
+    ON p.product_id = f.product_id
+GROUP BY
+    p.product_id,
+    p.category;
+    SELECT
+    p.category,
+    SUM(f.amount) AS total_sales
+FROM dim_product p
+JOIN fact_sales f
+    ON p.product_id = f.product_id
+GROUP BY p.category
+ORDER BY total_sales DESC;
+SELECT
+    c.customer_id,
+    c.customer_name,
+    SUM(f.amount) AS total_spent
+FROM dim_customer c
+JOIN fact_sales f
+    ON c.customer_id = f.customer_id
+GROUP BY
+    c.customer_id,
+    c.customer_name;
+  select 
+  c.customer_id,
+  c.customer_name,
+  sum(f.amount)as total_spent
+  from fact_sales as f
+  join dim_customer as c
+  on c.customer_id =f.customer_id
+  group by 
+  c.customer_id,
+  c.customer_name
+  having total_spent >3000;
+SELECT
+f.customer_id,
+    d.order_date,
+    SUM(f.amount),
+    MAX(t.target) 
+FROM fact_sales f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+JOIN dim_target t
+    ON f.target_id = t.target_id
+GROUP BY f.order_date
+ORDER BY f.order_date;
+
+
+select * from dim_date;
+select * from dim_target;
+SELECT
+    c.customer_name,
+    p.product_id,
+    p.category,
+    d.date_id,
+    f.amount
+FROM fact_sales f
+JOIN dim_customer c
+    ON f.customer_id = c.customer_id
+JOIN dim_product p
+    ON f.product_id = p.product_id
+JOIN dim_date d
+    ON f.date_id = d.date_id;
+SELECT
+    d.date,
+    SUM(f.amount) AS total_sales,
+    MAX(t.target_amount) AS target_amount
+FROM fact_sales f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+JOIN dim_target t
+    ON f.target_id = t.target_id
+GROUP BY d.date
+ORDER BY d.date;
+use ecommerce_analysis;
+SELECT
+    d.date,
+    SUM(f.amount) AS total_sales,
+    MAX(t.target) AS target
+FROM fact_sales f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+JOIN dim_target t
+    ON f.target_id = t.target_id
+GROUP BY d.date
+ORDER BY d.date;
+select*from dim_date;
+SELECT
+    d.order_date,
+    SUM(f.amount) AS total_sales,
+    MAX(t.target) AS target,
+    SUM(f.amount) - MAX(t.target) AS variance,
+    CASE
+        WHEN SUM(f.amount) >= MAX(t.target)
+            THEN 'Target Achieved'
+        ELSE 'Target Not Achieved'
+    END AS target_status
+FROM fact_sales f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+JOIN dim_target t
+    ON f.target_id = t.target_id
+GROUP BY d.order_date
+ORDER BY d.order_date;
+SELECT p1.category AS product_1,
+       p2.sub_catrgory AS product_2,
+       p1.product_id
+FROM dim_product as p1
+JOIN dim_product as p2
+ON p1.category = p1.category
+AND p1.product_id < p2.product_id;
+SELECT
+    p1.category AS category,
+    p1.product_id AS product_1,
+    p2.product_id AS product_2
+FROM dim_product AS p1
+JOIN dim_product AS p2
+    ON p1.category = p2.category
+    AND p1.product_id < p2.product_id;
+    SELECT
+    d.order_date,
+    SUM(f.amount) AS total_sales,
+    MAX(t.target) AS target,
+    SUM(f.amount) - MAX(t.target) AS variance,
+    CASE
+        WHEN SUM(f.amount) >= MAX(t.target)
+            THEN 'Target Achieved'
+        ELSE 'Target Not Achieved'
+    END AS target_status
+FROM fact_sales f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+JOIN dim_target t
+    ON f.target_id = t.target_id
+GROUP BY d.order_date
+ORDER BY d.order_date;
+SELECT
+    f.date_id,
+    d.order_date,
+    f.amount
+FROM fact_sales f
+JOIN dim_date d
+    ON f.date_id = d.date_id
+LIMIT 10;
+SELECT
+    f.target_id,
+    t.target_id,
+    t.target
+FROM fact_sales f
+JOIN dim_target t
+    ON f.target_id = t.target_id
+LIMIT 10;
+SELECT
+    d.order_date,
+    SUM(f.amount) AS total_sales,
+    MAX(t.target) AS target,
+    SUM(f.amount) - MAX(t.target) AS variance,
+    CASE
+        WHEN SUM(f.amount) >= MAX(t.target)
+            THEN 'Target Achieved'
+        ELSE 'Target Not Achieved'
+    END AS target_status
+FROM fact_sales f
+
+JOIN dim_date d
+    ON f.date_id = d.date_id
+
+JOIN dim_product p
+    ON f.product_id = p.product_id
+
+JOIN dim_target t
+    ON YEAR(d.order_date) = YEAR(t.target_month)
+    AND MONTH(d.order_date) = MONTH(t.target_month)
+    AND p.category = t.category
+
+GROUP BY d.order_date
+ORDER BY d.order_date;
+use ecommerce_analysis;
